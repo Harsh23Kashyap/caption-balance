@@ -1,0 +1,11 @@
+# Prospective image-held-out calibration extension
+
+Frozen before inspecting rating/metric relationships or computing model outputs. Inputs: all68 matched description-level aggregate rows from context_sensitive.xlsx and different_context.xlsx,18imageclusters. No outcome-based selection. Paper's250 pooled examples not all represented by released workbook; no full paper replication claim. Expanded CSV excluded.
+
+Recompute six Pearson correlations against both participant-group means in both workbooks; report n and two-sided p and matched pooled-minus-sensitive changes. Reanalysis of saved metric outputs, not rerunning nlg-eval or R.
+
+Registered extension primary: ROUGE_L/context-sensitive rows, predict aggregate BLV overall rating. Leave one complete image out with all its contexts/descriptions. Standardize features using training mean/populationSD; zeroSD replaced1. Ridge alpha1, unpenalized intercept, train-mean-centered target. Clip predictions[1,5]. Baseline one metric; candidate same metric plus log1p(stored hypothesis character length). Fixed controls length-only and training mean. No heldout tuning or metric selection. Other five metrics secondary with same procedure.
+
+Endpoint: equally weighted18image mean absolute errors; gain=baselineMAE−candidateMAE. Report row/image means, each image's difference, wins/losses/ties and both controls. Primary95% percentile bootstrap over saved image-level paired errors,20000draws, NumPy PCG64 seed20261212. Conditional on fixed crossvalidation predictions, not refitted bootstrap/population guarantee. Exact two-sided sign-flip primary test all2^18assignments, equality tolerance1e-12. Secondary intervals descriptive/unadjusted. Fixed sensitivity removes each image error term in turn without refit, reports gain range.
+
+Independent checker: scalar centered sums for correlations; augmented least-squares ridge instead of normal equations; independently reconstruct heldout groups/training scaling/MAE/sign flips/bootstrap indices. Predictions tolerance1e-10. Validate arithmetic/counts/sourcehashes/fresh outputs. Preserve first failures. No new human study/generation/causality/universal accessibility benefit. Length is not a safe standalone quality metric;68rows do not justify deployment of a calibrator.

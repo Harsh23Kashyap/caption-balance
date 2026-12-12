@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/rkapur102/reference-based-bias",
+  "commit": "da2bb5df120816f52d55a0caab878468643103a9",
+  "files": {
+    "LICENSE": "d99b41628ea134d2f2a7ab879809c619787be12ea35c74aa3dbb155074b43e84",
+    "README.md": "4eded7898e558cc25aa68643a73ff2653cd76b5b2199b06c85970a40ccf74364",
+    "datasets/dataset_generation.R": "dba0241fc530897eae84aa26d52143d04476386b22c92a0683ded0625d932b14",
+    "datasets/context_sensitive_expanded.csv": "8afef4a3de456af825b3b02323562dfd914576cf618bd4d7902c17096b348b38",
+    "datasets/different_context.xlsx": "9155d57f70962f0a261b1c80a186b9d7717adb88742c21d16e5a4cce3c28d664",
+    "datasets/add_correlations.py": "89b6396cceb7c97f08decb9b3ced18d23bd5aa6f2d015da1c4af32ee37399eea",
+    "datasets/context_sensitive.xlsx": "57ccfbccdfc4844ea3a5b229ab0ccfa5853b04a90cdb65ef3b3292bb243a93c7",
+    "analyses/main_with_description_length.R": "eb8aaf9c0f02f2c0f149b4d3a75d9af5de8439e8802832c73fcd0cdb8077df9b",
+    "analyses/robustness_and_appendix.R": "45b27aaa455da32ac9bc9d10d070a7dd16f196200e2496c765094cb2ce252ac3"
+  }
+}

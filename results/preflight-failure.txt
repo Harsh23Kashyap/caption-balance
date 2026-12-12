@@ -1,0 +1,1 @@
+Before protocol or scoring: normal openpyxl load of source workbook failed KeyError missing xl/drawings/drawing1.xml. Source also declares A1 dimension despite69 actual XML rows. Source file unchanged; recovered via read_only=True and reset_dimensions(). All68 rows, required fields and matched identities validated. No outcome-derived filtering.
