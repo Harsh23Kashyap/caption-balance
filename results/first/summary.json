@@ -1,0 +1,33 @@
+{
+  "metric": "ROUGE_L",
+  "row_mae": {
+    "metric": 0.7346359765658439,
+    "metric_length": 0.5677204195274489,
+    "length": 0.5657189986478343,
+    "mean": 0.7291434081645479
+  },
+  "image_mae": {
+    "metric": 0.7184006522343335,
+    "metric_length": 0.5481657025512682,
+    "length": 0.5466579418832201,
+    "mean": 0.7121787187542395
+  },
+  "gain": 0.17023494968306535,
+  "gain_ci": [
+    0.06499054588064924,
+    0.2758847101427085
+  ],
+  "signflip_p": 0.006072998046875,
+  "image_wins": 14,
+  "image_losses": 4,
+  "image_ties": 0,
+  "leave_one_error_term_out_gain_range": [
+    0.14477959787360956,
+    0.1952728382603788
+  ],
+  "rows": 68,
+  "image_groups": 18,
+  "fits": 234,
+  "note": "Metric and metric+length fits per metric; common length-only fit repeated for validation, training-mean not a ridge fit. Actual code performs324ridge solves (18*6*3).",
+  "actual_ridge_solves": 324
+}
