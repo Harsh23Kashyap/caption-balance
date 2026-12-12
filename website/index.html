@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Caption Balance · Who does a metric serve?</title>
+    <meta
+      name="description"
+      content="An image-held-out evaluation study related to Elisa Kreiss’s work on blind and low-vision users’ description preferences."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=optional"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to prediction review</a>
+    <header>
+      <a class="brand" href="#">Caption Balance</a>
+      <nav aria-label="Main">
+        <a href="#study">Study details</a
+        ><a href="https://github.com/Harsh23Kashyap/caption-balance"
+          >Code & data</a
+        ><button id="theme">Dark mode</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">
+            A study related to Elisa Kreiss’s description-evaluation work
+          </p>
+          <h1>Who does a metric serve?</h1>
+          <p>
+            Reference similarity and useful description are different questions.
+            I tested a small length-aware calibration on images it had not seen.
+          </p>
+          <a class="primary" href="#desk">Review a held-out prediction</a>
+        </div>
+        <section class="finding" aria-labelledby="control-title">
+          <h2 id="control-title">The control matters.</h2>
+          <p>
+            Adding length reduced error from <strong>0.718 to 0.548</strong> on
+            the primary test. But <strong>length alone reached 0.547</strong>.
+          </p>
+          <p>
+            The combined model does not beat that stronger control. This is a
+            result worth keeping, not a new accessibility metric.
+          </p>
+          <p class="small">
+            68 released descriptions · 18 held-out image groups · no new
+            participant study
+          </p>
+        </section>
+      </section>
+      <section id="desk" aria-labelledby="desk-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="desk-heading">Prediction review</h2>
+            <p>
+              Inspect the observed aggregate rating, held-out prediction and
+              training partition.
+            </p>
+          </div>
+          <button id="export" disabled>Export this review</button>
+        </div>
+        <p role="status" id="status">Loading and verifying the saved study…</p>
+        <button id="retry" hidden>Retry saved study</button>
+        <div id="workspace" hidden>
+          <div class="selectors">
+            <label>Saved metric<select id="metric"></select></label
+            ><label>Held-out image<select id="image"></select></label
+            ><button id="tour">Tour image folds</button>
+          </div>
+          <div id="arms" role="group" aria-label="Prediction model"></div>
+          <div class="desk-grid">
+            <div>
+              <h3>All held-out descriptions</h3>
+              <p class="small">
+                Observed BLV mean rating on the horizontal axis; prediction on
+                the vertical axis. Outlined points belong to the selected image.
+                The diagonal is exact agreement.
+              </p>
+              <div
+                class="plot-wrap"
+                tabindex="0"
+                role="region"
+                aria-label="Prediction scatter plot, horizontally scrollable"
+              >
+                <svg
+                  id="scatter"
+                  viewBox="0 0 620 470"
+                  role="img"
+                  aria-labelledby="scatter-title"
+                >
+                  <title id="scatter-title">
+                    Held-out predicted versus observed aggregate BLV ratings
+                  </title>
+                </svg>
+              </div>
+            </div>
+            <article class="caption-source">
+              <label>Saved description<select id="description"></select></label>
+              <h3 id="context"></h3>
+              <blockquote id="caption"></blockquote>
+              <dl id="values"></dl>
+              <p class="small" id="partition"></p>
+            </article>
+          </div>
+          <div class="comparison-head">
+            <h3>Compare all four controls</h3>
+            <p>
+              Mean absolute error, equally weighted across 18 images. Lower is
+              better.
+            </p>
+          </div>
+          <div id="error-bars"></div>
+          <p id="control-result" class="result"></p>
+          <details>
+            <summary>Errors for every image</summary>
+            <p>
+              Paired errors from the same held-out image. The interval below
+              resamples these 18 image groups; it does not establish
+              participant-level independence.
+            </p>
+            <div
+              class="plot-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Image error comparison, horizontally scrollable"
+            >
+              <svg
+                id="image-errors"
+                viewBox="0 0 900 570"
+                role="img"
+                aria-labelledby="image-errors-title"
+              >
+                <title id="image-errors-title">
+                  Metric-only and length-aware errors for all 18 images
+                </title>
+              </svg>
+            </div>
+          </details>
+          <label class="note"
+            >Review note<textarea
+              id="note"
+              rows="3"
+              placeholder="What should this evaluation check next?"
+            ></textarea>
+          </label>
+          <p id="note-status" class="small">
+            Notes stay in this browser when storage is available. Export
+            includes the current note.
+          </p>
+        </div>
+      </section>
+      <section id="study">
+        <h2>What this adds to the paper</h2>
+        <p>
+          The original work asks whether standard metrics reflect blind and
+          low-vision users’ preferences. This extension asks whether a simple
+          calibration transfers to an unseen image. It also checks whether the
+          metric adds anything beyond length.
+        </p>
+        <details>
+          <summary>Primary result and uncertainty</summary>
+          <p>
+            The fixed ROUGE-L primary test improves by 0.1702 rating points of
+            mean absolute error against metric-only calibration. A paired image
+            bootstrap interval is 0.0650–0.2759; the exact two-sided sign-flip
+            p-value is 0.00607. Fourteen image groups improve and four worsen.
+            Removing any one image’s error term leaves a gain of 0.1448–0.1953;
+            models are not refitted in that sensitivity check.
+          </p>
+          <p>
+            The length-only control is slightly better: 0.5467 versus 0.5482.
+            The interval is conditional on these saved cross-validation
+            predictions, not a refitted bootstrap or a guarantee for other
+            datasets. This result does not justify deploying the calibrator.
+          </p>
+        </details>
+        <details>
+          <summary>Released metric correlations</summary>
+          <p>
+            These are numerical reanalyses of saved metric values, not fresh
+            BLEU/METEOR generation. The two released workbooks each contain 68
+            matched descriptions; the paper reports 250 context-insensitive
+            examples. That mismatch limits reproduction claims.
+          </p>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="Released correlation table"
+          >
+            <table>
+              <caption>
+                Pearson correlations with aggregate ratings
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Condition</th>
+                  <th scope="col">Metric</th>
+                  <th scope="col">Group</th>
+                  <th scope="col">r</th>
+                  <th scope="col">p</th>
+                </tr>
+              </thead>
+              <tbody id="correlations"></tbody>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>Frozen method and independent checks</summary>
+          <p>
+            All 68 descriptions from 18 images are retained. Each fold holds out
+            one complete image and all its contexts. Training-only
+            standardization, ridge strength 1, an unpenalized intercept and
+            predictions clipped to 1–5 were fixed before scoring. The candidate
+            adds log character length; metric-only, length-only and
+            training-mean controls use the same held-out partitions. Five other
+            metrics are secondary, with no selection on their results.
+          </p>
+          <p>
+            An independent checker uses scalar correlation sums and augmented
+            least-squares ridge, rather than the runner’s normal equations. It
+            checks all 324 solves, saved predictions, image errors, 20,000
+            bootstrap draws and all 262,144 sign assignments. A fresh full run
+            reproduces both result files byte for byte. Workbook metadata and
+            missing-drawing failures were handled in the reader without editing
+            the source.
+          </p>
+          <p>
+            The native R scripts were not executed: they depend on missing
+            filenames/session objects, and R was unavailable. This is an
+            independent extension using released aggregate data, not a complete
+            reproduction of the paper’s pipeline.
+          </p>
+        </details>
+        <details>
+          <summary>Paper, provenance and limits</summary>
+          <p>
+            Rhea Kapur and Elisa Kreiss,
+            <a href="https://aclanthology.org/2024.nlp4pi-1.26/"
+              >Reference-Based Metrics Are Biased Against Blind and Low-Vision
+              Users’ Image Description Preferences</a
+            >, NLP4PI at EMNLP 2024. The seven-page paper was read through its
+            limitations, references and appendix.
+            <a
+              href="https://github.com/rkapur102/reference-based-bias/tree/da2bb5df120816f52d55a0caab878468643103a9"
+              >Pinned author artifact</a
+            >; MIT attribution is retained.
+          </p>
+          <p>
+            The source ratings are description-level aggregates. No
+            participant-level records or image files are included here.
+            Wikipedia-only data, 18 image groups, correlated descriptions and
+            precomputed metrics limit the conclusions. Description length is not
+            a substitute for correctness, context, identity-respecting language
+            or BLV user evaluation. There is no new human study, causal finding,
+            professor endorsement or production-quality claim.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Harsh Kashyap · Saved evaluation evidence and explicit controls.
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+# Completed numerical extension
+
+All68released matchedrows/18images used, no heldoutimage leakage. Fixed ridge alpha1;324actualsolves,234distinctfits because length-only repeated across metrics. PrimaryROUGE-L imageMAE metric0.71840065,candidate0.54816570,length0.54665794,mean0.71217872. Candidategain0.17023495 vsmetric,95%conditionalpairedimagebootstrap[0.06499055,0.27588471], exactsignflip p0.006073,14wins4losses. Length-only is0.00150776better than candidate, so no combined-metric superiority claim.
+
+All six secondary candidates improve versus their metric-only baselines; five of six lose to length-only, METEOR candidate wins by0.0039. Secondary unadjusted/descriptive, not selection evidence. Source68pooledrows differspaper250. No nativeRrun/freshmetricgeneration/newhumanstudy. Independent scalarcorrelations and augmentedLScheck324fits/predictions/errorgroups/bootstrap/signflippassed; fullfreshrecords/summarybyteidentical;sciencefilessealed. Preflightmissingdrawings/dimensionissuepreserved, sourceworkbooksunchanged.

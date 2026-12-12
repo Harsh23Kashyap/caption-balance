@@ -1,0 +1,63 @@
+{
+  "repository": "elisakreiss/contextual-description-evaluation",
+  "head": "46407c28cb41efc7bb28936b86351726547ee154",
+  "path": "behavioral_experiments/evaluation_sighted/stimuli/clean_data.csv",
+  "mapping": {
+    "church19": [
+      "1599px-Paris_Notre-Dame_East_View_02.jpeg"
+    ],
+    "church4": [
+      "Dreifaltigkeitskirche_süd.jpg"
+    ],
+    "church8": [
+      "1443px-Iglesia_Nova_Gracanica,_Trebinje,_Bosnia_y_Herzegovina,_2014-04-14,_DD_04.jpg"
+    ],
+    "laid_table12": [
+      "1600px-2019-11-28_14_40_55_A_dinner_table_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg"
+    ],
+    "laid_table14": [
+      "Thanksgiving_Dinner_Table,_Broward_County_Florida,_1971_02.jpg"
+    ],
+    "laid_table3": [
+      "Earth_to_Table_DInner_with_Gunnar_Karl_Gíslason_(15640694895).jpg"
+    ],
+    "living_room11": [
+      "Living_room_at_35_Yowani_Rd_Rosedale_NSW_all_burnt_in_2019-12-19_bushfire.jpg"
+    ],
+    "living_room15": [
+      "wiki_livingroom.jpg"
+    ],
+    "living_room6": [
+      "Wohnzimmer_Fallada_1.JPG"
+    ],
+    "meeting_in_progress17": [
+      "1600px-Covariant_Founding_Team_at_Covariant_HQ_Anno_November_2017.jpg"
+    ],
+    "meeting_in_progress2": [
+      "La_Trobe_Uni_Wikimeetup_March_2020.jpg"
+    ],
+    "meeting_in_progress7": [
+      "Atelier_à_l'IFB_-_11_&_12_Mars_2020_(3).jpg"
+    ],
+    "mountains16": [
+      "Oberaargletscher_from_Oberaar,_2010_07.jpeg"
+    ],
+    "mountains18": [
+      "river.jpeg"
+    ],
+    "mountains9": [
+      "Lago_de_Como,_Italia,_2016-06-25,_DD_02-06_PAN.jpeg"
+    ],
+    "soccer_in_progress1": [
+      "1599px-Georgios_Ntaviotis_&_Daniel_Souček,_U21_CZE-GRE_2019-10-10.jpg"
+    ],
+    "soccer_in_progress10": [
+      "1599px-20180920_Fussball,_UEFA_Europa_League,_RB_Leipzig_-_FC_Salzburg_by_Stepro_StP_8051.jpg"
+    ],
+    "soccer_in_progress13": [
+      "1599px-20191002_Fußball,_Männer,_UEFA_Champions_League,_RB_Leipzig_-_Olympique_Lyonnais_by_Stepro_StP_0278.jpg"
+    ]
+  },
+  "raw_csv_sha256": "fcd58dfaa118ff08e480b3901f14b060f14c7da403672df1913bde9fefe86195",
+  "scope": "Only image-id to source filename mapping extracted; no participant-level rows bundled. All18 heldout ids map to18 distinct source images. Does not prove participant-level independence."
+}

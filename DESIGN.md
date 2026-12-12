@@ -1,0 +1,9 @@
+# Caption Balance design contract
+
+Single job: inspect an image-held-out prediction and decide what evidence a metric evaluation is missing. No caption generation, ranking service or claim of user validation. Keep length-only control as prominent as the candidate.
+
+Use a quiet olive-paper background #eef0e8, deep moss ink #26372d, sage #4a6754, rose #915c67, pale line #a4b09e. No gradients, templated card grids or tall decorative hero. Atkinson Hyperlegible Next for body and Newsreader for display. Signature is a paired outcome rail: one end primary metric baseline, other end length-only control; the candidate sits between them. A second evidence plot connects each image's baseline and candidate error. Use actual axis units and text summaries; no decoration posing as results.
+
+Layout: compact editorial opening at left, actual primary comparison at right. Main desk has a wide plot beside a narrower source caption; at800px stack, at390px singlecolumn. Short paragraphs, four disclosures retain full method/limitations. Selectors for metric, image and saved description. Four prediction-arm buttons, a finite user-started image-fold tour, notes, actual JSON export and keyboard-scrollable comparison table. Empty/error/loading/disabled states; SHA256verify data; stale results hidden on failure. Natural native cursor, no WYSIWYG editor for scientific evidence. Project contract overrides generic presentation-editor/toolbar/customcursor defaults. Print, darktheme and reduced-motion fallback included.
+
+Scientific wording: 68rows18images, published aggregate ratings; primary gain0.1702points, percentile interval0.0650..0.2759, exactsignflip p0.00607; lengthalone slightlybetter. No fullpaper reproduction, freshnlg-eval/Rrun, newBLVstudy, causalclaim or deployablecalibrator. Paper/authorattributionvisible; contactformholdstaysprivateintracker, nooutreachCTA.
