@@ -137,7 +137,8 @@ p {
 .finding {
   background: var(--soft);
   padding: 32px;
-  border-radius: 8px 48px 8px 8px;
+  border-radius: 12px;
+  border-left: 3px solid var(--rose);
 }
 .skip {
   position: absolute;
@@ -211,10 +212,10 @@ svg text {
   fill: var(--ink);
 }
 #scatter {
-  min-width: 560px;
+  min-width: 0;
 }
 #image-errors {
-  min-width: 900px;
+  min-width: 0;
 }
 .caption-source {
   background: var(--bg);
@@ -455,21 +456,91 @@ footer {
     animation: none !important;
   }
 }
-/* Data marks retain contrast when the reading theme changes. */
-#scatter circle[fill="#4a6754"],
-#image-errors circle[fill="#4a6754"] {
+#scatter text,
+#image-errors text {
+  font-size: 14px;
+}
+.plot-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.agreement-line {
+  stroke: var(--rose);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.prediction-dot {
   fill: var(--accent);
 }
-#scatter circle[fill="#915c67"],
-#image-errors circle[fill="#915c67"] {
+.selected-image {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.selected-description {
+  fill: var(--rose);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.paired-link {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.baseline-dot {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.candidate-diamond {
   fill: var(--rose);
 }
-#scatter circle[fill-opacity="0.4"] {
-  fill-opacity: 0.8;
+.current-fold text {
+  font-weight: 600;
 }
-#scatter circle[stroke="#26372d"] {
-  stroke: var(--ink);
+button,
+select,
+textarea {
+  border-color: var(--muted);
 }
-#scatter path[stroke="#915c67"] {
-  stroke: var(--rose);
+button[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.numeric-table {
+  max-height: 440px;
+  overflow: auto;
+}
+.numeric-table th,
+.numeric-table td {
+  font-size: 16px;
+}
+.bar-row strong {
+  text-align: right;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  button:not(:disabled),
+  .primary {
+    transition: transform 120ms ease;
+  }
+  button:not(:disabled):hover,
+  .primary:hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):active,
+  .primary:active {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 650px) {
+  .bar-row {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+  .bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.error-row-divider {
+  stroke: var(--line);
+  stroke-width: 1;
 }

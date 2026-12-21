@@ -14,6 +14,10 @@
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=optional"
       rel="stylesheet"
     />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2326372d%27/%3E%3Cpath d=%27M7 24L25 7%27 stroke=%27%23eef0e8%27 stroke-width=%272%27 stroke-dasharray=%273%27/%3E%3Ccircle cx=%2711%27 cy=%2718%27 r=%273%27 fill=%27%23dfabb7%27/%3E%3Ccircle cx=%2722%27 cy=%2715%27 r=%273%27 fill=%27%23bfceb5%27/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
@@ -42,14 +46,15 @@
           <a class="primary" href="#desk">Review a held-out prediction</a>
         </div>
         <section class="finding" aria-labelledby="control-title">
-          <h2 id="control-title">The control matters.</h2>
+          <h2 id="control-title">Length alone is slightly better.</h2>
           <p>
-            Adding length reduced error from <strong>0.718 to 0.548</strong> on
-            the primary test. But <strong>length alone reached 0.547</strong>.
+            Adding length reduced error from
+            <strong>0.7184 to 0.5482</strong> on the primary test.
+            <strong>Length alone reached 0.5467</strong>.
           </p>
           <p>
-            The combined model does not beat that stronger control. This is a
-            result worth keeping, not a new accessibility metric.
+            On this small dataset, the combined model does not improve on length
+            alone. This remains an exploratory calibration.
           </p>
           <p class="small">
             68 released descriptions · 18 held-out image groups · no new
@@ -57,7 +62,7 @@
           </p>
         </section>
       </section>
-      <section id="desk" aria-labelledby="desk-heading">
+      <section id="desk" aria-labelledby="desk-heading" tabindex="-1">
         <div class="section-head">
           <div>
             <h2 id="desk-heading">Prediction review</h2>
@@ -74,8 +79,14 @@
           <div class="selectors">
             <label>Saved metric<select id="metric"></select></label
             ><label>Held-out image<select id="image"></select></label
-            ><button id="tour">Tour image folds</button>
+            ><button id="tour" aria-describedby="tour-note">
+              Tour image folds
+            </button>
           </div>
+          <p id="tour-note" class="small">
+            A finite tour of the 18 saved image folds. Stop at any time; reduced
+            motion steps through one image per click.
+          </p>
           <div id="arms" role="group" aria-label="Prediction model"></div>
           <div class="desk-grid">
             <div>
@@ -83,13 +94,15 @@
               <p class="small">
                 Observed BLV mean rating on the horizontal axis; prediction on
                 the vertical axis. Outlined points belong to the selected image.
-                The diagonal is exact agreement.
+                The dashed diagonal is exact agreement. The larger rose point is
+                the selected description; predictions and observed ratings use
+                the same 1–5 range.
               </p>
               <div
                 class="plot-wrap"
                 tabindex="0"
                 role="region"
-                aria-label="Prediction scatter plot, horizontally scrollable"
+                aria-label="All 68 held-out predictions"
               >
                 <svg
                   id="scatter"
@@ -102,6 +115,29 @@
                   </title>
                 </svg>
               </div>
+              <details class="prediction-details">
+                <summary>Read the 68 predictions as a table</summary>
+                <div
+                  class="table-wrap numeric-table"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Saved predicted and observed ratings"
+                >
+                  <table>
+                    <caption id="prediction-caption"></caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Description / image</th>
+                        <th scope="col">Context</th>
+                        <th scope="col">Observed BLV mean</th>
+                        <th scope="col">Prediction</th>
+                        <th scope="col">Absolute error</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prediction-rows"></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
             <article class="caption-source">
               <label>Saved description<select id="description"></select></label>
@@ -112,26 +148,32 @@
             </article>
           </div>
           <div class="comparison-head">
-            <h3>Compare all four controls</h3>
+            <h3>Compare the four prediction arms</h3>
             <p>
               Mean absolute error, equally weighted across 18 images. Lower is
               better.
             </p>
           </div>
+          <p id="bar-scale" class="small"></p>
           <div id="error-bars"></div>
           <p id="control-result" class="result"></p>
-          <details>
+          <details class="image-error-details">
             <summary>Errors for every image</summary>
             <p>
               Paired errors from the same held-out image. The interval below
               resamples these 18 image groups; it does not establish
               participant-level independence.
             </p>
+            <p class="small">
+              Circle: metric only. Diamond: metric + length. Lower error is
+              left; each row uses the same scale.
+            </p>
+            <p id="image-error-scale" class="small"></p>
             <div
               class="plot-wrap"
               tabindex="0"
               role="region"
-              aria-label="Image error comparison, horizontally scrollable"
+              aria-label="Paired errors for 18 images"
             >
               <svg
                 id="image-errors"
@@ -144,6 +186,31 @@
                 </title>
               </svg>
             </div>
+            <details class="image-numbers">
+              <summary>Read the 18 image errors as a table</summary>
+              <div
+                class="table-wrap numeric-table"
+                tabindex="0"
+                role="region"
+                aria-label="Saved paired image errors"
+              >
+                <table>
+                  <caption>
+                    Saved mean absolute errors and signed gain, rounded to four
+                    decimals
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Image</th>
+                      <th scope="col">Metric only</th>
+                      <th scope="col">Metric + length</th>
+                      <th scope="col">Gain</th>
+                    </tr>
+                  </thead>
+                  <tbody id="image-error-rows"></tbody>
+                </table>
+              </div>
+            </details>
           </details>
           <label class="note"
             >Review note<textarea
@@ -190,6 +257,9 @@
             BLEU/METEOR generation. The two released workbooks each contain 68
             matched descriptions; the paper reports 250 context-insensitive
             examples. That mismatch limits reproduction claims.
+          </p>
+          <p id="correlation-status" class="small">
+            The correlation table appears after the saved study is verified.
           </p>
           <div
             class="table-wrap"
@@ -262,7 +332,7 @@
             precomputed metrics limit the conclusions. Description length is not
             a substitute for correctness, context, identity-respecting language
             or BLV user evaluation. There is no new human study, causal finding,
-            professor endorsement or production-quality claim.
+            or production-quality claim.
           </p>
         </details>
       </section>

@@ -6,9 +6,12 @@ let data,
   index = 0,
   arm = "metric_length",
   timer = null,
-  loading = false;
+  loading = false,
+  tableKey;
 const ns = "http://www.w3.org/2000/svg",
-  fmt = (x) => x.toFixed(3);
+  fmt = (x) => x.toFixed(4);
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const ready = () => data && !loading && !$("#workspace").hidden;
 function svgEl(parent, name, attrs, text) {
   const e = document.createElementNS(ns, name);
   Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, String(v)));
@@ -19,12 +22,16 @@ function svgEl(parent, name, attrs, text) {
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("#tour").textContent = "Tour image folds";
+  $("#tour").textContent = motion.matches
+    ? "Next image fold"
+    : "Tour image folds";
 }
 function noteKey() {
   return "caption-balance-" + image;
 }
 function save() {
+  if (!ready()) return;
+  stop();
   try {
     localStorage.setItem(noteKey(), $("#note").value);
     $("#note-status").textContent =
@@ -34,8 +41,9 @@ function save() {
       "Storage unavailable. Export to keep this note.";
   }
 }
-function chooseImage() {
-  stop();
+function chooseImage(focusTarget, fromTour = false) {
+  if (!data) return;
+  if (!fromTour) stop();
   image = $("#image").value;
   const rows = imageRows(data, image);
   $("#description").replaceChildren();
@@ -44,13 +52,21 @@ function chooseImage() {
   );
   index = rows[0].index;
   try {
-    $("#note").value = localStorage.getItem(noteKey()) || "";
+    const saved = localStorage.getItem(noteKey());
+    $("#note").value = saved || "";
+    $("#note-status").textContent = saved
+      ? "Saved note restored for this image; export includes it."
+      : "No saved note for this image. Notes stay in this browser; export includes the current note.";
   } catch {
     $("#note").value = "";
+    $("#note-status").textContent =
+      "Storage unavailable. Export to keep this note.";
   }
   render();
+  focusTarget?.focus({ preventScroll: true });
 }
 function render() {
+  if (!data) return;
   const m = data.calibration.find((m) => m.metric === metric),
     r = data.rows[index],
     pred = m.predictions[arm][index],
@@ -92,59 +108,12 @@ function render() {
     .forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.arm === arm)),
     );
-  const plot = $("#scatter");
-  plot.replaceChildren();
-  svgEl(
-    plot,
-    "title",
-    { id: "scatter-title" },
-    arms[arm] +
-      ": predicted versus observed BLV means, all 68 held-out descriptions",
-  );
-  const x = (v) => 70 + (v - 1) * 120,
-    y = (v) => 400 - (v - 1) * 85;
-  for (let t = 1; t <= 5; t++) {
-    svgEl(plot, "path", {
-      d: `M70 ${y(t)}H550M${x(t)} 60V400`,
-      stroke: "#b9c3b1",
-      "stroke-width": 1,
-    });
-    svgEl(plot, "text", { x: 42, y: y(t) + 5 }, t);
-    svgEl(plot, "text", { x: x(t) - 4, y: 427 }, t);
-  }
-  svgEl(plot, "path", {
-    d: "M70 400L550 60",
-    stroke: "#915c67",
-    "stroke-width": 2,
-    "stroke-dasharray": "6 6",
-  });
-  data.rows.forEach((row, i) => {
-    const circle = svgEl(plot, "circle", {
-      cx: x(row.hypothesis_avg_overall_blv_rating),
-      cy: y(m.predictions[arm][i]),
-      r: i === index ? 8 : 4,
-      fill: i === index ? "#915c67" : "#4a6754",
-      "fill-opacity": row.img_id === image ? 1 : 0.4,
-      stroke: row.img_id === image ? "#26372d" : "none",
-      "stroke-width": 2,
-    });
-    svgEl(
-      circle,
-      "title",
-      {},
-      row.context +
-        ": observed " +
-        fmt(row.hypothesis_avg_overall_blv_rating) +
-        ", predicted " +
-        fmt(m.predictions[arm][i]),
-    );
-  });
-  svgEl(plot, "text", { x: 210, y: 465 }, "Observed BLV mean rating");
-  svgEl(plot, "text", { x: 8, y: 27 }, "Predicted rating");
+  drawScatter();
   $("#error-bars").replaceChildren();
   Object.entries(arms).forEach(([key, label]) => {
     const row = document.createElement("div");
     row.className = "bar-row";
+    row.dataset.arm = key;
     const name = document.createElement("span"),
       track = document.createElement("div"),
       fill = document.createElement("div"),
@@ -158,68 +127,219 @@ function render() {
     row.append(name, track, value);
     $("#error-bars").append(row);
   });
+  $("#bar-scale").textContent =
+    "All four bars share a 0–1.1 MAE scale. Ratings and errors are rounded to four decimals; exports retain saved precision.";
   const control = m.image_mae.length - m.image_mae.metric_length;
   $("#control-result").textContent =
     (m.primary ? "Primary ROUGE-L. " : "Secondary, descriptive. ") +
     "Gain versus metric only: " +
     fmt(m.gain) +
     " points. " +
-    (control > 0 ? "Candidate improves on" : "Candidate is worse than") +
+    (control > 0
+      ? "Candidate improves on"
+      : control < 0
+        ? "Candidate is worse than"
+        : "Candidate ties") +
     " length alone by " +
     fmt(Math.abs(control)) +
     " points.";
-  const ip = $("#image-errors");
-  ip.replaceChildren();
+  drawImageErrors();
+  if (tableKey !== `${metric}:${arm}`) {
+    tableKey = `${metric}:${arm}`;
+    $("#prediction-caption").textContent =
+      `${metric.replace("_", "-")} · ${arms[arm]}. All 68 saved descriptions; values rounded to four decimals.`;
+    $("#prediction-rows").replaceChildren(
+      ...errors(data, metric, arm).map((e) => {
+        const row = data.rows[e.index];
+        return tableRow([
+          `${e.index + 1}: ${row.img_id}`,
+          row.context,
+          fmt(e.observed),
+          fmt(e.predicted),
+          fmt(e.error),
+        ]);
+      }),
+    );
+    $("#image-error-rows").replaceChildren(
+      ...data.images.map((img, i) =>
+        tableRow([
+          img,
+          fmt(m.image_errors.metric[i]),
+          fmt(m.image_errors.metric_length[i]),
+          fmt(m.image_errors.metric[i] - m.image_errors.metric_length[i]),
+        ]),
+      ),
+    );
+  }
+}
+function tableRow(values) {
+  const row = document.createElement("tr");
+  values.forEach((value, i) => {
+    const cell = document.createElement(i ? "td" : "th");
+    if (!i) cell.scope = "row";
+    cell.textContent = value;
+    row.append(cell);
+  });
+  return row;
+}
+function drawScatter() {
+  if (!data) return;
+  const plot = $("#scatter"),
+    width = plot.getBoundingClientRect().width;
+  if (!width) return;
+  const height = Math.max(280, Math.min(460, width * 0.8)),
+    left = 36,
+    right = width - 14,
+    top = 40,
+    bottom = height - 50,
+    x = (v) => left + ((v - 1) * (right - left)) / 4,
+    y = (v) => bottom - ((v - 1) * (bottom - top)) / 4,
+    m = data.calibration.find((m) => m.metric === metric);
+  plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  plot.replaceChildren();
   svgEl(
-    ip,
+    plot,
+    "title",
+    { id: "scatter-title" },
+    `${arms[arm]}: predicted versus observed BLV means, all 68 held-out descriptions`,
+  );
+  for (let tick = 1; tick <= 5; tick++) {
+    svgEl(plot, "path", {
+      d: `M${left} ${y(tick)}H${right}M${x(tick)} ${top}V${bottom}`,
+      class: "plot-grid",
+    });
+    svgEl(
+      plot,
+      "text",
+      { x: left - 14, y: y(tick) + 5, "text-anchor": "middle" },
+      tick,
+    );
+    svgEl(
+      plot,
+      "text",
+      { x: x(tick), y: bottom + 23, "text-anchor": "middle" },
+      tick,
+    );
+  }
+  svgEl(plot, "path", {
+    d: `M${left} ${bottom}L${right} ${top}`,
+    class: "agreement-line",
+  });
+  for (const [i, row] of data.rows.entries()) {
+    const circle = svgEl(plot, "circle", {
+      cx: x(row.hypothesis_avg_overall_blv_rating),
+      cy: y(m.predictions[arm][i]),
+      r: i === index ? 7 : row.img_id === image ? 5 : 3.5,
+      "data-row-index": i,
+      class: `prediction-dot ${i === index ? "selected-description" : row.img_id === image ? "selected-image" : "other-image"}`,
+    });
+    svgEl(
+      circle,
+      "title",
+      {},
+      `${row.context}: observed ${fmt(row.hypothesis_avg_overall_blv_rating)}, predicted ${fmt(m.predictions[arm][i])}`,
+    );
+  }
+  svgEl(plot, "text", { x: left, y: 20 }, "Predicted rating (1–5)");
+  svgEl(
+    plot,
+    "text",
+    { x: width / 2, y: height - 5, "text-anchor": "middle" },
+    "Observed BLV mean (1–5)",
+  );
+}
+function drawImageErrors() {
+  if (!data) return;
+  const plot = $("#image-errors"),
+    width = plot.parentElement.getBoundingClientRect().width;
+  if (!width) return;
+  const m = data.calibration.find((m) => m.metric === metric),
+    max = Math.max(
+      ...m.image_errors.metric,
+      ...m.image_errors.metric_length,
+      1,
+    ),
+    compact = width < 520,
+    rowHeight = compact ? 88 : 64,
+    left = 8,
+    right = width - 8,
+    x = (value) => left + (value / max) * (right - left);
+  plot.setAttribute(
+    "viewBox",
+    `0 0 ${width} ${data.images.length * rowHeight + 64}`,
+  );
+  plot.replaceChildren();
+  svgEl(
+    plot,
     "title",
     { id: "image-errors-title" },
-    "Metric-only and candidate mean absolute errors, each of 18 held-out images",
+    "Metric-only and candidate mean absolute errors for all 18 held-out images",
   );
+  svgEl(plot, "text", { x: left, y: 20 }, "0 MAE");
   svgEl(
-    ip,
+    plot,
     "text",
-    { x: 295, y: 24 },
-    "Metric only: moss dot. Metric + length: rose dot. Lower error is left.",
-  );
-  const max = Math.max(
-    ...m.image_errors.metric,
-    ...m.image_errors.metric_length,
-    1,
+    { x: right, y: 20, "text-anchor": "end" },
+    `${fmt(max)} MAE`,
   );
   data.images.forEach((img, i) => {
-    const yy = 55 + i * 27,
-      xx = (v) => 300 + (v / max) * 490;
-    svgEl(ip, "text", { x: 0, y: yy + 5 }, img);
-    svgEl(ip, "path", {
-      d: `M${xx(m.image_errors.metric[i])} ${yy}H${xx(m.image_errors.metric_length[i])}`,
-      stroke: "#a4b09e",
-      "stroke-width": 3,
-    });
-    for (const [key, color] of [
-      ["metric", "#4a6754"],
-      ["metric_length", "#915c67"],
-    ])
-      svgEl(ip, "circle", {
-        cx: xx(m.image_errors[key][i]),
-        cy: yy,
-        r: 5,
-        fill: color,
+    const y = 56 + i * rowHeight,
+      rail = y + (compact ? 24 : 20),
+      gain = m.image_errors.metric[i] - m.image_errors.metric_length[i],
+      group = svgEl(plot, "g", {
+        "data-image-index": i,
+        class: img === image ? "current-fold" : "",
       });
+    svgEl(group, "text", { x: 0, y }, img);
     svgEl(
-      ip,
+      group,
       "text",
-      { x: 810, y: yy + 5 },
-      fmt(m.image_errors.metric[i] - m.image_errors.metric_length[i]),
+      {
+        x: compact ? 0 : width,
+        y: compact ? y + 65 : y,
+        "text-anchor": compact ? "start" : "end",
+      },
+      `Gain ${gain > 0 ? "+" : ""}${fmt(gain)}`,
     );
+    svgEl(group, "line", {
+      x1: x(m.image_errors.metric[i]),
+      x2: x(m.image_errors.metric_length[i]),
+      y1: rail,
+      y2: rail,
+      class: "paired-link",
+    });
+    svgEl(group, "line", {
+      x1: 0,
+      x2: width,
+      y1: y + (compact ? 76 : 50),
+      y2: y + (compact ? 76 : 50),
+      class: "error-row-divider",
+    });
+    svgEl(group, "circle", {
+      cx: x(m.image_errors.metric[i]),
+      cy: rail,
+      r: 5,
+      class: "baseline-dot",
+    });
+    const cx = x(m.image_errors.metric_length[i]);
+    svgEl(group, "path", {
+      d: `M${cx} ${rail - 6}l6 6-6 6-6-6Z`,
+      class: "candidate-diamond",
+    });
   });
-  svgEl(ip, "text", { x: 300, y: 560 }, "0");
-  svgEl(ip, "text", { x: 735, y: 560 }, fmt(max) + " MAE");
+  $("#image-error-scale").textContent =
+    `All 18 rails share a 0–${fmt(max)} MAE scale for this metric. Gain = metric-only error minus candidate error; positive means lower candidate error. Values are rounded to four decimals.`;
 }
-async function load() {
+async function load(focusTarget) {
   if (loading) return;
   loading = true;
   stop();
+  data = undefined;
+  tableKey = undefined;
+  for (const id of ["#correlations", "#prediction-rows", "#image-error-rows"])
+    $(id).replaceChildren();
+  $("#correlation-status").textContent =
+    "The correlation table appears after the saved study is verified.";
   $("#workspace").hidden = true;
   $("#export").disabled = true;
   $("#retry").hidden = true;
@@ -229,7 +349,11 @@ async function load() {
         if (!r.ok) throw Error("Release " + r.status);
         return r.json();
       }),
-      response = await fetch("data.json");
+      expected =
+        "20bb592636cbd7f096251438069b2a942c65d33069bcbd0149f170739cdb2a68";
+    if (meta.sha256 !== expected)
+      throw Error("Release does not match the recorded evidence");
+    const response = await fetch("data.json");
     if (!response.ok) throw Error("Saved study " + response.status);
     const bytes = await response.arrayBuffer(),
       hash = Array.from(
@@ -253,6 +377,8 @@ async function load() {
       b.textContent = label;
       b.dataset.arm = key;
       b.onclick = () => {
+        if (!ready()) return;
+        stop();
         arm = key;
         render();
       };
@@ -272,7 +398,12 @@ async function load() {
     });
     chooseImage();
     $("#workspace").hidden = false;
+    drawScatter();
+    drawImageErrors();
     $("#export").disabled = false;
+    $("#correlation-status").textContent =
+      "All 24 saved correlations. r is rounded to four decimals; p uses three significant digits.";
+    focusTarget?.focus({ preventScroll: true });
   } catch (e) {
     $("#status").textContent =
       "Saved study could not be verified: " +
@@ -283,14 +414,18 @@ async function load() {
     loading = false;
   }
 }
-$("#retry").onclick = load;
+$("#retry").onclick = () => load($("#metric"));
 $("#metric").onchange = () => {
+  if (!ready()) return;
   stop();
   metric = $("#metric").value;
   render();
 };
-$("#image").onchange = chooseImage;
+$("#image").onchange = () => {
+  if (ready()) chooseImage($("#image"));
+};
 $("#description").onchange = () => {
+  if (!ready()) return;
   stop();
   index = Number($("#description").value);
   render();
@@ -302,6 +437,7 @@ $("#theme").onclick = () => {
   $("#theme").textContent = dark ? "Light mode" : "Dark mode";
 };
 $("#tour").onclick = () => {
+  if (!ready()) return;
   if (timer) {
     stop();
     return;
@@ -309,37 +445,32 @@ $("#tour").onclick = () => {
   const advance = () => {
     $("#image").selectedIndex =
       ($("#image").selectedIndex + 1) % data.images.length;
-    chooseImage();
+    chooseImage(undefined, true);
   };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (motion.matches) {
     advance();
     return;
   }
-  let n = 0;
-  const step = () => {
-    const next = (data.images.indexOf(image) + 1) % data.images.length;
-    $("#image").value = data.images[next];
-    const old = timer;
-    timer = null;
-    chooseImage();
-    timer = old;
-    $("#tour").textContent = "Stop tour";
-    if (++n >= 18) stop();
-  };
-  $("#tour").textContent = "Stop tour";
-  timer = setInterval(step, 700);
+  $("#scatter").scrollIntoView({ block: "center", behavior: "instant" });
+  let steps = 0;
+  $("#tour").textContent = "Stop image tour";
+  timer = setInterval(() => {
+    advance();
+    if (++steps === data.images.length) stop();
+  }, 700);
 };
 new IntersectionObserver(
   (es) => {
     if (!es[0].isIntersecting) stop();
   },
   { threshold: 0.05 },
-).observe($("#desk"));
+).observe($("#scatter"));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
 $("#export").onclick = () => {
-  if (!data || $("#workspace").hidden) return;
+  if (!ready()) return;
+  stop();
   const b = new Blob(
       [
         JSON.stringify(
@@ -357,4 +488,19 @@ $("#export").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 };
+document.querySelector(".primary").onclick = (event) => {
+  if (!ready()) return;
+  event.preventDefault();
+  history.replaceState(null, "", "#desk");
+  $("#metric").focus();
+};
+for (const id of ["#metric", "#image", "#description", "#note"])
+  $(id).addEventListener("focus", stop);
+motion.addEventListener("change", stop);
+new ResizeObserver(() => {
+  drawScatter();
+  drawImageErrors();
+}).observe($("#scatter").parentElement);
+new ResizeObserver(drawImageErrors).observe($("#image-errors").parentElement);
+stop();
 load();
