@@ -75,6 +75,22 @@
         </div>
         <p role="status" id="status">Loading and verifying the saved study…</p>
         <button id="retry" hidden>Retry saved study</button>
+        <div id="loading-layout" aria-hidden="true">
+          <div class="loading-controls">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="loading-columns">
+            <div class="loading-plot">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="loading-caption">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="loading-rows">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
         <div id="workspace" hidden>
           <div class="selectors">
             <label>Saved metric<select id="metric"></select></label

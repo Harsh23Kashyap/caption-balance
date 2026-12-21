@@ -544,3 +544,73 @@ button[aria-pressed="true"]:hover {
   stroke: var(--line);
   stroke-width: 1;
 }
+
+#loading-layout {
+  min-height: 1720px;
+}
+.loading-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0 80px;
+}
+.loading-controls span {
+  height: 44px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.loading-columns {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 32px;
+}
+.loading-plot,
+.loading-caption {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 32px;
+}
+.loading-plot {
+  min-height: 460px;
+}
+.loading-caption {
+  min-height: 600px;
+}
+.loading-columns span,
+.loading-rows span {
+  display: block;
+  height: 16px;
+  background: var(--soft);
+  margin-bottom: 24px;
+  width: 75%;
+  border-radius: 4px;
+}
+.loading-columns span:nth-child(2n) {
+  width: 50%;
+}
+.loading-rows {
+  margin-top: 80px;
+}
+.loading-rows span {
+  height: 24px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+@media (max-width: 1000px) {
+  #loading-layout {
+    min-height: 2320px;
+  }
+  .loading-columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  #loading-layout {
+    min-height: 2900px;
+  }
+  .loading-controls {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+}

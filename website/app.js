@@ -341,6 +341,7 @@ async function load(focusTarget) {
   $("#correlation-status").textContent =
     "The correlation table appears after the saved study is verified.";
   $("#workspace").hidden = true;
+  $("#loading-layout").hidden = false;
   $("#export").disabled = true;
   $("#retry").hidden = true;
   $("#status").textContent = "Loading and verifying the saved study…";
@@ -397,6 +398,7 @@ async function load(focusTarget) {
       $("#correlations").append(tr);
     });
     chooseImage();
+    $("#loading-layout").hidden = true;
     $("#workspace").hidden = false;
     drawScatter();
     drawImageErrors();
@@ -405,6 +407,7 @@ async function load(focusTarget) {
       "All 24 saved correlations. r is rounded to four decimals; p uses three significant digits.";
     focusTarget?.focus({ preventScroll: true });
   } catch (e) {
+    $("#loading-layout").hidden = true;
     $("#status").textContent =
       "Saved study could not be verified: " +
       e.message +
