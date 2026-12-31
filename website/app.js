@@ -333,6 +333,8 @@ function drawImageErrors() {
 async function load(focusTarget) {
   if (loading) return;
   loading = true;
+  const retry = $("#retry");
+  if (focusTarget) retry.setAttribute("aria-disabled", "true");
   stop();
   data = undefined;
   tableKey = undefined;
@@ -343,7 +345,7 @@ async function load(focusTarget) {
   $("#workspace").hidden = true;
   $("#loading-layout").hidden = false;
   $("#export").disabled = true;
-  $("#retry").hidden = true;
+  if (!focusTarget) retry.hidden = true;
   $("#status").textContent = "Loading and verifying the saved study…";
   try {
     const meta = await fetch("release.json").then((r) => {
@@ -405,7 +407,8 @@ async function load(focusTarget) {
     $("#export").disabled = false;
     $("#correlation-status").textContent =
       "All 24 saved correlations. r is rounded to four decimals; p uses three significant digits.";
-    focusTarget?.focus({ preventScroll: true });
+    if (document.activeElement === retry) focusTarget?.focus({ preventScroll: true });
+    retry.hidden = true;
   } catch (e) {
     $("#loading-layout").hidden = true;
     $("#status").textContent =
@@ -415,6 +418,7 @@ async function load(focusTarget) {
     $("#retry").hidden = false;
   } finally {
     loading = false;
+    retry.removeAttribute("aria-disabled");
   }
 }
 $("#retry").onclick = () => load($("#metric"));
@@ -500,10 +504,18 @@ document.querySelector(".primary").onclick = (event) => {
 for (const id of ["#metric", "#image", "#description", "#note"])
   $(id).addEventListener("focus", stop);
 motion.addEventListener("change", stop);
-new ResizeObserver(() => {
-  drawScatter();
-  drawImageErrors();
-}).observe($("#scatter").parentElement);
-new ResizeObserver(drawImageErrors).observe($("#image-errors").parentElement);
+function redrawOnWidthChange(element, redraw) {
+  let width;
+  let frame = 0;
+  new ResizeObserver(([entry]) => {
+    const next = entry.contentRect.width;
+    if (next === width) return;
+    width = next;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(redraw);
+  }).observe(element);
+}
+redrawOnWidthChange($("#scatter").parentElement, drawScatter);
+redrawOnWidthChange($("#image-errors").parentElement, drawImageErrors);
 stop();
 load();

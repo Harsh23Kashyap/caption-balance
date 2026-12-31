@@ -614,3 +614,21 @@ button[aria-pressed="true"]:hover {
     margin-bottom: 48px;
   }
 }
+
+@media (max-width: 480px) {
+  h1, h2, h3, .eyebrow { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 420px) {
+  #values > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .caption-source select {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
